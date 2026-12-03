@@ -1,26 +1,41 @@
 # Nhóm 14 – Điện toán đám mây
 
 ## Đề tài
-**Phát hiện và đếm bông lúa mì trên ảnh đồng ruộng bằng YOLO11n (1024 px).**
+**Phát hiện bông lúa mì trên ảnh đồng ruộng bằng mô hình YOLO11n.**
 
-## Giao diện web
-Trang web tiếng Việt nằm trong thư mục `docs/`.
+## Thành viên
+- Đoàn Thị Song
+- Ma Văn Hùng
+- Nguyễn Văn Yên
+- Đàm Tuấn Đạt
 
-Để xuất bản, vào **Settings → Pages** của kho GitHub này, chọn **Deploy from a branch**, nhánh **main**, thư mục **/docs**, rồi **Save**. Sau khi GitHub Pages được bật và xây dựng thành công, địa chỉ dự kiến sẽ là:
+**Giảng viên hướng dẫn:** TS. Nguyễn Đức Bình  
+**Đơn vị:** Trường Đại học Công nghệ Thông tin và Truyền thông – Đại học Thái Nguyên.
 
-https://mavanhung123dhtn-rgb.github.io/nhom14-dien-toan-dam-may/
+## Website xem trước
+- Mã nguồn giao diện: [thư mục docs](./docs/)
+- Địa chỉ GitHub Pages dự kiến: https://mavanhung123dhtn-rgb.github.io/nhom14-dien-toan-dam-may/
 
-**Trạng thái:** Giao diện đã được đưa lên GitHub; GitHub Pages có thể cần bật thủ công. Địa chỉ dự kiến trên chưa được xác nhận đang hoạt động.
+> Trang GitHub Pages chỉ phục vụ giao diện tĩnh. Để tự động xuất bản, vào **Settings → Pages → Build and deployment → Source → GitHub Actions**. Workflow đã được thêm trong `.github/workflows/pages.yml`. Sau khi bật nguồn và workflow chạy thành công, GitHub sẽ cung cấp địa chỉ website. Địa chỉ dự kiến chưa được xác nhận hoạt động.
 
-## Kiến trúc Cloud
-Trình duyệt → API Gateway → S3 → SQS → AWS Lambda (YOLO11n) → DynamoDB/S3 → trả kết quả.
+## Kiến trúc Cloud dự kiến
+Trình duyệt → API Gateway → S3 → SQS → AWS Lambda (YOLO11n ONNX) → DynamoDB/S3 → trả kết quả.
 
-GitHub Pages **chỉ lưu HTML/CSS/JavaScript**, không chạy được Python/YOLO11n. Khi chưa triển khai API và mô hình bông lúa mì đã huấn luyện, trang chỉ hiển thị giao diện và ảnh xem trước do bạn chọn, **không bịa ra khung hoặc số lượng nhận diện**.
+## Trạng thái trung thực của dự án
+- Giao diện web tiếng Việt có thể xem trên GitHub Pages sau khi bật xuất bản.
+- Mã nguồn localhost, API, mã AWS SAM và hướng dẫn triển khai nằm trong gói dự án ZIP bàn giao.
+- AWS **chưa được triển khai trên tài khoản thật**; chưa có URL API Gateway hoặc SiteUrl do CloudFormation cấp.
+- Gói hiện tại **chưa có trọng số `best.pt` hoặc `best.onnx` đã huấn luyện riêng cho bông lúa mì**. Vì vậy chưa thể xác nhận nhận diện bông lúa mì thật.
+- Khi chưa kết nối API AWS, website chỉ hiển thị giao diện và thông báo chưa kết nối; không tự tạo khung hoặc số đếm giả.
 
-Sau khi API AWS hoạt động, điền địa chỉ vào `docs/config.js`. Cần thiết lập CORS cho miền GitHub Pages và cấu hình truy cập an toàn phía máy chủ; tuyệt đối không commit mật khẩu, mã truy cập, `best.pt` có hạn chế sử dụng hoặc khóa AWS.
+## Huấn luyện mô hình
+Dùng notebook `notebooks/Colab_Huan_Luyen_YOLO11n_GWHD.ipynb` trong gói ZIP để huấn luyện YOLO11n trên GWHD bằng Google Colab GPU. Sau khi huấn luyện, đặt `best.pt` vào `models/best.pt` để chạy localhost; dùng `best.onnx` cho AWS. Chỉ dùng trọng số đã huấn luyện đúng lớp `wheat_head`, không thay bằng trọng số YOLO mặc định COCO.
 
-## Bộ mã nguồn đầy đủ
-Gói ZIP đã bàn giao trong cuộc trò chuyện có mã nguồn localhost, hướng dẫn, tập kiểm thử, báo cáo và bộ AWS SAM. Kho GitHub hiện đã có **giao diện tĩnh**; những tệp khác trong gói ZIP chưa được đưa lên kho này.
+## Chạy thử tại máy
+Giải nén gói ZIP, mở `run_web.bat`, sau đó truy cập `http://127.0.0.1:8000`. Chi tiết nằm trong `README.md` của gói dự án và `HUONG_DAN_CHAY_LOCALHOST.txt`.
 
-## Thông tin nhóm
-Nhóm 14 – Học phần Điện toán đám mây. Danh sách thành viên và giảng viên chưa được cung cấp chính thức, cần điền trước khi nộp.
+## Kiểm thử
+Bộ kiểm thử cục bộ đã chạy: **30/30 bài kiểm thử đạt**. Kết quả này xác nhận các ca kiểm thử phần mềm, không phải bằng chứng mô hình đã nhận diện chính xác trên ảnh thực tế hay hệ thống đã chạy trên AWS.
+
+## Lưu ý triển khai
+AWS có thể phát sinh phí. Trước khi triển khai, cấu hình AWS Budgets, kiểm tra quyền IAM, vùng dịch vụ và giới hạn tài nguyên. Không đưa khóa truy cập AWS, mã truy cập demo hoặc trọng số riêng tư lên kho GitHub.
